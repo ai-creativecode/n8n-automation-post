@@ -1,0 +1,6 @@
+import os
+
+N8N_WEBHOOK_URL = os.getenv('N8N_WEBHOOK_URL', '')
+TRADINGVIEW_USERNAME = os.getenv('TRADINGVIEW_USERNAME', 'Goldviewfx')
+CRAWL_INTERVAL_HOURS = int(os.getenv('CRAWL_INTERVAL_HOURS', '4'))
+

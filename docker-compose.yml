@@ -1,0 +1,54 @@
+version: '3.8'
+
+services:
+  tradingview-scraper:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: tradingview-scraper
+    restart: unless-stopped
+    
+    env_file:
+      - .env
+    
+    environment:
+      - TZ=Asia/Ho_Chi_Minh
+      - PYTHONUNBUFFERED=1
+      # Chrome options
+      - CHROME_HEADLESS=true
+      - CHROME_NO_SANDBOX=true
+    
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+      # Nếu muốn mount code để dev (comment out khi production)
+      # - ./scraper.py:/app/scraper.py
+      # - ./config.py:/app/config.py
+    
+    # Resource limits để tránh container chiếm quá nhiều tài nguyên
+    deploy:
+      resources:
+        limits:
+          cpus: '2.0'
+          memory: 2G
+        reservations:
+          cpus: '1.0'
+          memory: 1G
+    
+    # Shared memory size cho Chrome
+    shm_size: '2gb'
+    
+    # Logging
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    
+    # Health check
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os; exit(0 if os.path.exists('/app/logs/scraper.log') else 1)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
